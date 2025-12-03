@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Turlar & Paketler</title>
+    <style>
+        /* GENEL YAPI (Sidebar ve İçerik yan yana) */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: #f4f4f4; 
+            margin: 0; 
+            display: flex; /* Yan yana dizilim için */
+            min-height: 100vh; 
+        }
+        
+        /* SOL SIDEBAR (Filtreler) */
+        .sidebar { 
+            width: 300px; 
+            background: white; 
+            padding: 25px; 
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05); 
+            
+            /* İşte Sihirli Dokunuş: Fixed yerine Sticky */
+            position: sticky; 
+            top: 0; 
+            height: 100vh; /* Ekran boyu kadar olsun */
+            overflow-y: auto; /* İçeriği sığmazsa kaydırma çubuğu çıksın */
+            
+            /* Üst üste binmeyi önlemek için */
+            flex-shrink: 0; 
+            box-sizing: border-box;
+        }
+
+        /* Sidebar Başlık */
+        .sidebar h2 { color: #333; margin-top: 0; display: flex; align-items: center; gap: 10px; }
+        
+        /* SAĞ TARAF (Sonuçlar) */
+        .content { 
+            flex-grow: 1; /* Kalan tüm alanı kapla */
+            padding: 40px; 
+            
+            overflow-x: hidden; 
+        }
+
+      
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; margin-top: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; border: 1px solid #eee; display: flex; flex-direction: column; justify-content: space-between; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .filter-group { margin-bottom: 20px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px; }
+        .filter-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 14px; }
+        .filter-group input, .filter-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 14px; transition: 0.3s; }
+        .btn-filter { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; cursor: pointer; border-radius: 6px; font-size: 16px; font-weight: bold; margin-top: 10px; transition: 0.3s; }
+        .btn-reset { width: 100%; padding: 10px; background: #e74c3c; color: white; border: none; cursor: pointer; border-radius: 6px; margin-top: 10px; font-weight: bold; }
+        .back-link { display: block; margin-bottom: 20px; color: #3498db; text-decoration: none; font-weight: 500; }
+        .btn-inspect { display: block; width: 100%; padding: 10px; background: #007bff; color: white; text-align: center; text-decoration: none; border-radius: 6px; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div style="position:fixed; right:20px; top:14px; z-index:999;">
+        <a href="user.html"><img src="profile_picture.jpg" alt="profile" style="border-radius:50%; width:40px; height:40px; cursor:pointer; border:2px solid white"></a>
+    </div>
+
+    <div class="sidebar">
+        <a href="index.html" class="back-link">← Ana Sayfaya Dön</a>
+        <h2>🔍 Filtrele</h2>
+        
+        <div class="filter-group">
+            <label>🌍 Destinasyon</label>
+            <label style="font-size:12px; color:#888;">1. Ülke Seç:</label>
+            <select id="filterCountry" onchange="ulkeFiltresiSecildi()">
+                <option value="">Tümü</option>
+            </select>
+
+            <label style="font-size:12px; color:#888; margin-top:10px;">2. Şehir Seç:</label>
+            <select id="filterCity" disabled>
+                <option value="">Önce Ülke Seç...</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>💰 Fiyat Aralığı (TL)</label>
+            <div style="display:flex; gap:10px;">
+                <input type="number" id="minPrice" placeholder="Min">
+                <input type="number" id="maxPrice" placeholder="Max">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>⏳ Süre (Gün)</label>
+            <div style="display:flex; gap:10px;">
+                <input type="number" id="minDur" placeholder="Min">
+                <input type="number" id="maxDur" placeholder="Max">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>👥 Kişi Sayısı</label>
+            <input type="number" id="filterGuests" placeholder="Örn: 2">
+        </div>
+
+        <div class="filter-group" style="border:none;">
+            <label>🔃 Sıralama</label>
+            <select id="sortOrder" onchange="siralamayiDegistir()">
+                <option value="rating">⭐ Önerilen (Puan)</option>
+                <option value="priceAsc">💰 Fiyat: Artan</option>
+                <option value="priceDesc">💰 Fiyat: Azalan</option>
+            </select>
+        </div>
+
+        <button class="btn-filter" onclick="filtreleriUygula()">🚀 Sonuçları Göster</button>
+        <button class="btn-reset" onclick="location.reload()">🔄 Temizle</button>
+    </div>
+
+    <div class="content">
+        <h1 id="page-title" style="color:#333;">Tüm Turlar</h1>
+        <div id="results-grid" class="grid">
+            <p>Yükleniyor...</p>
+        </div>
+    </div>
+
+    <script src="tours.js"></script>
+</body>
+</html>
+
+<script>
+const isCompany = localStorage.getItem("isCompany") === "true";
+
+// Eğer şirket hesabıysa bu sayfayı kullanmasın, direkt şirket paneline at
+if (isCompany) {
+    window.location.href = "company.html";
+}
+</script>
